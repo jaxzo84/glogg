@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Glögg-webinar — Demo</title>
+  <style>
+    :root{
+      --bg:#0f1721; --card:#fde68a; --accent:#7c2d12; --text:#111827;
+    }
+    html,body{height:100%;margin:0;font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;}
+    body{background: radial-gradient(ellipse at 20% 10%, rgba(252,211,77,0.06), transparent 10%), linear-gradient(180deg,#071021 0%, #0f1721 60%); color:var(--card); overflow-x:hidden}
+    header{padding:32px 24px; display:flex;align-items:center;gap:16px;justify-content:space-between}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo .cup{width:64px;height:64px;border-radius:12px;background:linear-gradient(180deg,#ffefd5,#ffdfb6);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700;font-size:28px;box-shadow:0 8px 20px rgba(0,0,0,0.4)}
+    h1{margin:0;font-size:28px;color:#fff}
+    .sub{color:#cbd5e1}
+    main{display:grid;grid-template-columns:1fr 380px;gap:24px;padding:16px}
+    .card{background:rgba(255,255,255,0.04);border-radius:14px;padding:20px;box-shadow:0 6px 18px rgba(2,6,23,0.6);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.03)}
+    .hero{display:flex;gap:20px;align-items:flex-start}
+    .hero .details{flex:1}
+    .date-bubble{background:linear-gradient(180deg,#f97316,#fb923c);padding:12px 16px;border-radius:12px;color:white;font-weight:700;display:inline-block}
+    .topic{font-size:22px;margin:8px 0;color:#fff}
+    .agenda{margin-top:12px;background:linear-gradient(90deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:12px;border-radius:10px}
+    .agenda h3{margin:0 0 8px 0;color:#ffe4b5}
+    .agenda p{margin:0;color:#e6e7ea}
+    .speakers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}
+    .speaker{display:flex;gap:12px;align-items:center;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:10px;border-radius:10px}
+    .avatar{width:64px;height:64px;border-radius:12px;flex-shrink:0;background:linear-gradient(180deg,#fff,#ffe4b5);display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+    .sname{color:#fff;margin:0;font-weight:700}
+    .srole{color:#cbd5e1;font-size:13px;margin:0}
+    /* Right column (signup) */
+    .signup{position:sticky;top:24px}
+    form{display:flex;flex-direction:column;gap:12px}
+    label{font-size:13px;color:#f8fafc}
+    input[type=text],input[type=email],input[type=tel],textarea,select{padding:10px;border-radius:8px;border:none;outline:none;background:rgba(255,255,255,0.03);color:#fff}
+    .hint{font-size:12px;color:#cbd5e1}
+    .error{color:#ffb4b4;font-size:12px}
+    button{background:linear-gradient(180deg,#f97316,#f43f5e);border:none;padding:12px;border-radius:10px;color:white;font-weight:700;cursor:pointer}
+    /* Admin button */
+    .admin-btn{
+      background:transparent;
+      border:1px solid rgba(248,250,252,0.3);
+      padding:8px 12px;
+      border-radius:999px;
+      color:#e5e7eb;
+      font-size:13px;
+      cursor:pointer;
+    }
+    .admin-btn:hover{
+      background:rgba(148,163,184,0.15);
+    }
+    /* confirmation */
+    .confirmation{padding:20px;text-align:center}
+    .regid{font-family:monospace;background:rgba(255,255,255,0.06);padding:6px 10px;border-radius:8px;display:inline-block;margin-top:10px}
+    /* falling carrots animation */
+    .carrot{position:fixed;top:-80px;font-size:22px;opacity:0.9;pointer-events:none;z-index:5}
+    @keyframes fall{to{transform:translateY(120vh) rotate(540deg); opacity:0.4}}
+    footer{padding:24px;text-align:center;color:#94a3b8}
+    /* responsive */
+    @media (max-width:980px){main{grid-template-columns:1fr} .signup{position:relative;top:auto}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="cup">🍷</div>
+      <div>
+        <h1>Glögg-webinar — 27 dec 2025 · 15:00–17:00</h1>
+        <div class="sub">En varm, kryddig eftermiddag om allt kring glögg — historia, smak, mat och tilltugg</div>
+      </div>
+    </div>
+    <!-- Enkel admin-knapp -->
+    <button id="admin-login" class="admin-btn">Admin</button>
+  </header>
+  <main>
+    <section class="card">
+      <div class="hero">
+        <div class="details">
+          <div class="date-bubble">Söndag 27/12 · 15:00–17:00</div>
+          <div class="topic">Ämne: <strong>Glögg</strong> — från tradition till kökets magi</div>
+          <div class="agenda" id="agenda">
+            <h3>Webinar-agenda — Hype & innehåll</h3>
+            <p><strong>15:00</strong> – Introduktion & välkomstskål: vi tänder ljusen och tar fram kryddorna. Kort historisk tillbakablick med Anders Glogg.</p>
+            <p><strong>15:20</strong> – Smakprofilen: Kajsa von Anka leder en smakresa genom aromer, sötma, och hur kryddor interagerar.</p>
+            <p><strong>15:50</strong> – Mat & glögg: Lennart Drycke visar tre rätter/idéer där glöggsbaserade smaker förhöjer maträtter.</p>
+            <p><strong>16:20</strong> – Tilltugg och pairing: Lisa Katt guidar genom enkla tilltugg som lyfter glöggens karaktär.</p>
+            <p><strong>16:40</strong> – Live Q&amp;A och avslutande tips + recept att ta med hem.</p>
+            <p class="hint">Detta webinar innehåller smakdemonstrationer, receptblad som går att ladda ner och en live Q&amp;A med proffsen — perfekt för glöggälskare och hemkockar!</p>
+          </div>
+          <div class="speakers">
+            <div class="speaker">
+              <div class="avatar">AG</div>
+              <div>
+                <p class="sname">Anders Glogg</p>
+                <p class="srole">Glöggens historia — kultur & tradition</p>
+              </div>
+            </div>
+            <div class="speaker">
+              <div class="avatar">LD</div>
+              <div>
+                <p class="sname">Lennart Drycke</p>
+                <p class="srole">Känd kock — glögg i matlagning</p>
+              </div>
+            </div>
+            <div class="speaker">
+              <div class="avatar">Kv</div>
+              <div>
+                <p class="sname">Kajsa von Anka</p>
+                <p class="srole">Glöggens smakprofil & sensorik</p>
+              </div>
+            </div>
+            <div class="speaker">
+              <div class="avatar">LK</div>
+              <div>
+                <p class="sname">Lisa Katt</p>
+                <p class="srole">Tilltugg & pairing</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="width:220px;display:flex;flex-direction:column;gap:12px;align-items:center">
+          <div style="background:linear-gradient(180deg,#fff,#ffe4b5);padding:12px;border-radius:12px;color:var(--accent);font-weight:800">Gratis — Säkra din plats</div>
+          <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><rect rx='12' width='100%' height='100%' fill='%23fff2d7'/><text x='50%' y='55%' dominant-baseline='middle' text-anchor='middle' font-size='20' fill='%237c2d12'>Glögg</text></svg>" alt="glögg" style="width:200px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,0.4)"/>
+        </div>
+      </div>
+    </section>
+
+    <aside class="signup card">
+      <h3 style="margin-top:0;color:#fff">Anmäl dig</h3>
+      <form id="signup">
+        <div>
+          <label for="name">Fullständigt namn</label>
+          <input id="name" name="name" type="text" placeholder="Anna Andersson" required />
+          <div class="error" id="err-name"></div>
+        </div>
+        <div>
+          <label for="email">E‑post</label>
+          <input id="email" name="email" type="email" placeholder="anna@example.com" required />
+          <div class="error" id="err-email"></div>
+        </div>
+        <div>
+          <label for="phone">Telefon (valfritt)</label>
+          <input id="phone" name="phone" type="tel" placeholder="070-123 45 67" />
+          <div class="error" id="err-phone"></div>
+        </div>
+        <!-- NYTT: företag -->
+        <div>
+          <label for="company">Företag</label>
+          <input id="company" name="company" type="text" placeholder="Glögg AB" required />
+          <div class="error" id="err-company"></div>
+        </div>
+        <!-- NYTT: jobbtitel -->
+        <div>
+          <label for="title">Jobbtitel</label>
+          <input id="title" name="title" type="text" placeholder="Marknadschef" required />
+          <div class="error" id="err-title"></div>
+        </div>
+        <div>
+          <label for="role">Jag är</label>
+          <select id="role" name="role">
+            <option value="deltagare">Deltagare</option>
+            <option value="press">Press</option>
+            <option value="partner">Partner</option>
+          </select>
+        </div>
+        <div>
+          <label><input type="checkbox" id="consent" required /> Jag godkänner att mina uppgifter sparas för webinariet.</label>
+          <div class="error" id="err-consent"></div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button type="submit">Registrera mig</button>
+        </div>
+        <div class="hint">När du skickar in ser du en bekräftelse och ett registrerings-id. Den här demo-siten sparar uppgifterna i webbläsarens localStorage (simulerad databas).</div>
+      </form>
+      <div id="confirmation" style="display:none" class="confirmation">
+        <h3>Tack — din anmälan är mottagen!</h3>
+        <p>Vi ses <strong>27 dec 2025 kl 15:00</strong>. Ett bekräftelsemail skickas (demo: simulerat).</p>
+        <div>Registrerings-id: <span class="regid" id="regid"></span></div>
+        <div style="margin-top:12px"><button id="back">Tillbaka</button></div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- NYTT: Adminpanel som visar antal anmälda -->
+  <section id="admin-panel" class="card" style="margin:0 16px 16px; display:none; max-width:800px">
+    <h3 style="margin-top:0;color:#fff">Admin — statistik</h3>
+    <p>Antal anmälda: <strong id="reg-count">0</strong></p>
+    <p class="hint">Listan nedan är en enkel demoversion baserad på data i webbläsarens localStorage.</p>
+    <ul id="reg-list" style="max-height:220px;overflow:auto;font-size:13px;color:#e5e7eb;padding-left:20px;margin:0"></ul>
+  </section>
+
+  <footer>
+    <div class="card" style="display:inline-block;padding:12px 20px;border-radius:12px;color:#cbd5e1;background:transparent">Glögg-webinar — Demo · 27 dec 2025 · 15:00–17:00</div>
+  </footer>
+
+  <script>
+    // --- Falling carrots ---
+    const carrotCount = 16;
+    for(let i=0;i<carrotCount;i++){
+      const c=document.createElement('div');c.className='carrot';c.textContent='🥕';
+      c.style.left=(Math.random()*110 - 5)+'%';
+      c.style.fontSize=(12+Math.random()*28)+'px';
+      c.style.animation='fall '+(6+Math.random()*8)+'s linear forwards';
+      c.style.animationDelay=(Math.random()*6)+'s';
+      c.style.opacity=0.9*Math.random()+0.1;
+      document.body.appendChild(c);
+    }
+
+    // --- Form validation and simulated storage ---
+    const form = document.getElementById('signup');
+    const conf = document.getElementById('confirmation');
+    const errName = document.getElementById('err-name');
+    const errEmail = document.getElementById('err-email');
+    const errPhone = document.getElementById('err-phone');
+    const errConsent = document.getElementById('err-consent');
+    const errCompany = document.getElementById('err-company');
+    const errTitle = document.getElementById('err-title');
+    const regidEl = document.getElementById('regid');
+
+    const adminBtn = document.getElementById('admin-login');
+    const adminPanel = document.getElementById('admin-panel');
+    const regCountEl = document.getElementById('reg-count');
+    const regListEl = document.getElementById('reg-list');
+
+    function validateName(v){ return v.trim().length >= 2; }
+    function validateEmail(v){ return /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v); }
+    function validatePhone(v){ if(!v) return true; return /^[0-9\\s\\-+()]{6,20}$/.test(v); }
+    function validateText(v){ return v.trim().length >= 2; }
+
+    document.getElementById('name').addEventListener('input', e=>{
+      errName.textContent = validateName(e.target.value) ? '' : 'Ange minst två tecken.';
+    });
+    document.getElementById('email').addEventListener('input', e=>{
+      errEmail.textContent = validateEmail(e.target.value) ? '' : 'Ange en giltig e‑postadress.';
+    });
+    document.getElementById('phone').addEventListener('input', e=>{
+      errPhone.textContent = validatePhone(e.target.value) ? '' : 'Ogiltigt telefonnummer.';
+    });
+    document.getElementById('company').addEventListener('input', e=>{
+      errCompany.textContent = validateText(e.target.value) ? '' : 'Ange ett företag.';
+    });
+    document.getElementById('title').addEventListener('input', e=>{
+      errTitle.textContent = validateText(e.target.value) ? '' : 'Ange en jobbtitel.';
+    });
+    document.getElementById('consent').addEventListener('change', e=>{
+      errConsent.textContent = e.target.checked ? '' : 'Du måste godkänna lagring av uppgifter.';
+    });
+
+    function loadRegistrations(){
+      try{
+        return JSON.parse(localStorage.getItem('glogg_registrations') || '[]');
+      }catch(e){
+        console.error('Kunde inte läsa registreringar', e);
+        return [];
+      }
+    }
+
+    function saveRegistrations(regs){
+      localStorage.setItem('glogg_registrations', JSON.stringify(regs));
+    }
+
+    function renderAdminStats(){
+      const registrations = loadRegistrations();
+      regCountEl.textContent = registrations.length;
+      regListEl.innerHTML = '';
+      registrations.forEach(r=>{
+        const li = document.createElement('li');
+        li.textContent = r.name + ' – ' + r.company + ' (' + r.title + ')';
+        regListEl.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const data = new FormData(form);
+      const name = data.get('name') || '';
+      const email = data.get('email') || '';
+      const phone = data.get('phone') || '';
+      const company = data.get('company') || '';
+      const title = data.get('title') || '';
+      const role = data.get('role') || 'deltagare';
+      const consent = document.getElementById('consent').checked;
+
+      let ok = true;
+      if(!validateName(name)){ errName.textContent='Ange minst två tecken.'; ok=false } else errName.textContent='';
+      if(!validateEmail(email)){ errEmail.textContent='Ange en giltig e‑postadress.'; ok=false } else errEmail.textContent='';
+      if(!validatePhone(phone)){ errPhone.textContent='Ogiltigt telefonnummer.'; ok=false } else errPhone.textContent='';
+      if(!validateText(company)){ errCompany.textContent='Ange ett företag.'; ok=false } else errCompany.textContent='';
+      if(!validateText(title)){ errTitle.textContent='Ange en jobbtitel.'; ok=false } else errTitle.textContent='';
+      if(!consent){ errConsent.textContent='Du måste godkänna lagring av uppgifter.'; ok=false } else errConsent.textContent='';
+      if(!ok) return;
+
+      // Simulerad lagring: localStorage som 'databas'
+      const registrations = loadRegistrations();
+      const id = 'G' + Date.now().toString(36) + Math.random().toString(36).slice(2,6).toUpperCase();
+      const record = {id,name,email,phone,company,title,role,ts:new Date().toISOString()};
+      registrations.push(record);
+      saveRegistrations(registrations);
+
+      // visa bekräftelse
+      form.style.display='none';
+      conf.style.display='block';
+      regidEl.textContent = id;
+
+      // uppdatera adminvy om den är öppnad
+      if(adminPanel.style.display === 'block'){
+        renderAdminStats();
+      }
+
+      console.log('Registrerad:', record);
+    });
+
+    document.getElementById('back').addEventListener('click', ()=>{
+      conf.style.display='none'; form.style.display='block';
+    });
+
+    // Enkel admin-inloggning (demo)
+    adminBtn.addEventListener('click', ()=>{
+      const pwd = prompt('Ange admin-lösenord:');
+      // OBS: endast DEMO – i skarp lösning ska detta ligga på servern
+      if(pwd === 'gloggadmin'){
+        adminPanel.style.display = 'block';
+        renderAdminStats();
+      }else if(pwd !== null){
+        alert('Fel lösenord.');
+      }
+    });
+
+    // Accessibility: focus management
+    document.getElementById('name').focus();
+  </script>
+</body>
+</html>
